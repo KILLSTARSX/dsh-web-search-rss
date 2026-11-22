@@ -1,6 +1,6 @@
 # dsh-web-search-rss
 
-DSH 的联网搜索插件。它往 `ctx.web` 里注册一个搜索源（id `rss`），宿主里所有 `web_search` 调用都能走它，设置页里也能单独测。
+DSH 的联网搜索插件，默认不花钱：抓 cn.bing / bing / google 的结果页，不填 Key，也不按次扣费。它往 `ctx.web` 里注册一个搜索源（id `rss`），宿主里所有 `web_search` 调用都能走它，设置页里也能单独测。
 
 两种模式，点一下切换：
 

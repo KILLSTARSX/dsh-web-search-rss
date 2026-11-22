@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "Web search (RSS / API, switchable)",
-    "description": "Web search with two live-switchable back ends. RSS scrapes cn.bing (default), bing or google, blocks sponsored placements and vets result domains against a built-in official-domain library. API mode tries the enabled channels in order: by default the search provider DSH already registered (the DeepSeek Search API, billed through your own account, no key to paste), or Brave / Tavily / Serper / a generic JSON endpoint."
+    "description": "Free web search for DSH. RSS mode scrapes cn.bing (default), bing or google with no API key and no per-query charge, removes sponsored slots and checks result domains against a bundled official-site list. API mode tries enabled channels in order: by default the search provider DSH already registered (billed to your own account), or Brave / Tavily / Serper / a generic JSON endpoint."
   }
 }

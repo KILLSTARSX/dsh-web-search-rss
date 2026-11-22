@@ -3,9 +3,9 @@
   "manifestVersion": "0.15",
   "id": "dsh-web-search-rss.local",
   "name": "dsh-web-search-rss",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "license": "MIT",
-  "description": "Web search: free RSS over cn.bing / bing / google (ad blocking, official-domain vetting), or the search provider DSH already registered.",
+  "description": "Free web search for DSH: scrapes cn.bing / bing / google, blocks sponsored slots and checks result domains against a bundled official-site list; can also reuse the search provider DSH already registered.",
   "author": "KILL-STAR SX",
   "homepage": "https://github.com/KILLSTARSX/dsh-web-search-rss",
   "facets": {
@@ -19,7 +19,7 @@
     "x-display": [
       {
         "title": "dsh-web-search-rss",
-        "description": "联网搜索：cn.bing / bing / google 三引擎免费抓取、广告屏蔽、官网域名鉴别，也可直接调 DSH 内置搜索。"
+        "description": "联网搜索，默认不花钱：抓 cn.bing（也能切 bing、google），滤广告、鉴官网；也可直接调 DSH 内置搜索或接你自己的接口。"
       }
     ]
   }

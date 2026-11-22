@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "联网搜索（RSS / API 可切换）",
-    "description": "联网搜索，两个可即时切换的通道。RSS 模式默认抓 cn.bing，也可用 bing / google，屏蔽广告位，按内置可信官网域名库鉴别结果；API 模式依次尝试启用的频道，默认直接调 DSH 已注册的搜索提供方（DS 官方 Search API，按你自己的账号计费，不用填 Key），也支持 Brave / Tavily / Serper / 自定义 JSON 接口。"
+    "description": "让 DSH 的搜索免费。RSS 模式抓 cn.bing（默认，也能切 bing、google），不填 Key、不按次扣费，清掉广告位并按内置官网库鉴别结果；API 模式依次尝试启用的频道，默认直接调 DSH 已注册的搜索提供方（按你自己的账号计费），也支持 Brave / Tavily / Serper / 自定义 JSON 接口。"
   }
 }
