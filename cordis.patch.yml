@@ -1,0 +1,29 @@
+# dsh-web-search-rss - bundle patch
+#
+# Mounts one host row: a free search provider (id rss) registered into ctx.web.
+# Pin it in the web service config to route every web_search call through it:
+#
+#   - id: web
+#     name: '@deepseek-ai/dsh-web'
+#     config:
+#       searchProvider: rss
+#       fetchProvider: http
+#
+# The config block below is passed as the second argument to apply(ctx, config).
+# Every key has a default; the whole block may be omitted. Users override any
+# key by id in their own profile config, or from the Settings page (saved to
+# config.json, which wins over what is written here).
+- insert:
+    - id: web-search-rss
+      name: dsh-web-search-rss
+      config:
+        useRss: true
+        apiFallbackToRss: true
+        engine: cn-bing
+        autoNetwork: true
+        blockAds: true
+        checkOfficial: true
+        strictOfficial: false
+        maxResults: 10
+        translate: true
+        debug: false

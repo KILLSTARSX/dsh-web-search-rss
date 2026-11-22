@@ -1,0 +1,70 @@
+{
+  "name": "dsh-web-search-rss",
+  "version": "0.5.0",
+  "description": "Web search for DeepSeek Harness: free RSS over cn.bing / bing / google with ad blocking and official-domain vetting, or the search provider DSH already registered (plus Brave / Tavily / Serper / custom JSON).",
+  "license": "MIT",
+  "type": "module",
+  "main": "./lib/index.js",
+  "exports": {
+    ".": "./lib/index.js",
+    "./client": "./client.js",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "lib",
+    "client.js",
+    "dsh-plugin.json",
+    "cordis.patch.yml",
+    "README.md",
+    "LICENSE",
+    "locale/*.json",
+    "icon.svg"
+  ],
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "web-search",
+    "rss",
+    "bing",
+    "google",
+    "cn-bing",
+    "anti-phishing",
+    "free"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "os": [
+    "linux",
+    "darwin",
+    "win32"
+  ],
+  "scripts": {
+    "test": "node --import ./tools/preload.mjs --test"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/KILLSTARSX/dsh-web-search-rss.git"
+  },
+  "homepage": "https://github.com/KILLSTARSX/dsh-web-search-rss",
+  "bugs": {
+    "url": "https://github.com/KILLSTARSX/dsh-web-search-rss/issues"
+  },
+  "author": "KILL-STAR SX",
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "inject": [
+        "@deepseek-ai/dsh-client-runtime",
+        "@deepseek-ai/dsh-client-ui-settings",
+        "@deepseek-ai/dsh-client-ui-settings-plugins"
+      ]
+    }
+  }
+}

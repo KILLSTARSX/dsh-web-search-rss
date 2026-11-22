@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" role="img" aria-label="Free web search">
+  <metadata>Free web search · author mark KILL-STAR SX · https://github.com/KILLSTARSX</metadata>
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="#0f6cbd"/>
+  <circle cx="27" cy="27" r="12.5" fill="none" stroke="#ffffff" stroke-width="5"/>
+  <line x1="36.5" y1="36.5" x2="48" y2="48" stroke="#ffffff" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="18" cy="46" r="3.5" fill="#ffffff"/>
+  <path d="M18 39.5a6.5 6.5 0 0 1 6.5 6.5" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
+  <path d="M18 33a13 13 0 0 1 13 13" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity="0.85"/>
+</svg>
