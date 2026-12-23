@@ -27,3 +27,5 @@
         maxResults: 10
         translate: true
         debug: false
+        rssMinResults: 3
+        apiFallbackOnLowQuality: true

@@ -225,6 +225,9 @@ window.__ModuleLoader__.load({
       const presets = view.channelPresets || []
       const presetOf = (id) => presets.find((p) => p.id === id) || {}
       const enabledChannel = channelsOf().find((c) => c.enabled && c.id !== 'custom') || channelsOf().find((c) => c.enabled)
+      const enabledChannels = channelsOf().filter((c) => c.enabled)
+      const enabledNames = enabledChannels.map((c) => presetOf(c.id).label || c.id)
+      const rssFallback = view.apiFallbackOnLowQuality !== false
 
       const builtins = view.builtinProviders || []
       const builtinNote = builtins.length > 0
@@ -287,10 +290,25 @@ window.__ModuleLoader__.load({
       return h('div', { 'data-wsr-page': '' },
         h('div', { 'data-wsr-sec': '' },
           h('div', { 'data-wsr-h': '' }, '搜索通道'),
-          h(Check, { label: '使用 RSS 搜索（免费）', value: view.useRss, onChange: (v) => save({ useRss: v }) }),
+          h(Check, { label: '优先走 RSS（免 Key）', value: view.useRss, onChange: (v) => save({ useRss: v }) }),
           h('div', { 'data-wsr-note': '' }, view.useRss
-            ? '当前走 RSS：抓 cn.bing / bing / google，不需要 Key，不按次计费。'
-            : '当前走 API：' + (enabledChannel ? (presetOf(enabledChannel.id).label || enabledChannel.id) : '没有启用的频道') + '。默认借 DSH 已注册的搜索，按你自己的账号计费。'),
+            ? '先抓 cn.bing / bing / google，不需要 Key。'
+            : '直接走 API：' + (enabledChannel ? (presetOf(enabledChannel.id).label || enabledChannel.id) : '没有启用的频道') + '。默认借 DSH 已注册的搜索，按你自己的账号计费。'),
+          view.useRss ? h('div', { 'data-wsr-sec': '' },
+            h(Check, {
+              label: 'RSS 不够用时改试 API 频道', value: rssFallback,
+              onChange: (v) => save({ apiFallbackOnLowQuality: v }),
+            }),
+            h('div', { 'data-wsr-row': '' },
+              h('span', { 'data-wsr-grow': '' }, 'RSS 最少返回条数'),
+              h('input', {
+                'data-wsr-num': '', type: 'number', min: 1, max: 20, disabled: !rssFallback,
+                value: view.rssMinResults,
+                onChange: (e) => save({ rssMinResults: Number(e.target.value) }),
+              })),
+            h('div', { 'data-wsr-note': '' }, rssFallback
+              ? '抓取失败、结果少于这个数，或者和查询不沾边时，按顺序试已启用的 API 频道：' + (enabledNames.length > 0 ? enabledNames.join('、') : '一个都没启用，会保留 RSS 的结果') + '。改走 API 后按该频道的价格计费。'
+              : '只用 RSS，不调用任何 API 频道。')) : null,
           !view.useRss ? h(Check, {
             label: 'API 全部失败时回退 RSS', value: view.apiFallbackToRss,
             onChange: (v) => save({ apiFallbackToRss: v }),

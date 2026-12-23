@@ -29,11 +29,18 @@ async function call(route, method, url, body) {
   return { res, json: () => JSON.parse(res.body) };
 }
 
-function fakeCtx() {
+function fakeCtx(hostSearch) {
   const captured = {};
   const registered = [];
+  const web = { registerSearchProvider: (p) => registered.push(p) };
+  if (typeof hostSearch === 'function') {
+    web.searchProviders = new Map([[
+      'deepseek-search-api',
+      { id: 'deepseek-search-api', title: 'DS Search', available: () => true, search: hostSearch },
+    ]]);
+  }
   const root = {
-    web: { registerSearchProvider: (p) => registered.push(p) },
+    web,
     registered,
     get(name) {
       if (name === 'web') return this.web;
@@ -255,6 +262,121 @@ test('provider surfaces the API error when fallback is off', async () => {
   globalThis.fetch = async () => { throw new Error('ECONNREFUSED'); };
   try {
     await assert.rejects(() => provider.search({ query: 'x', maxResults: 3 }), /所有启用的 API 频道都失败了/u);
+  } finally {
+    globalThis.fetch = original;
+  }
+});
+
+/** RSS answers: the same list whatever engine is asked; feeds are empty. */
+function rssFetch(items) {
+  const html = items.map(([url, title, snippet]) =>
+    `<li class="b_algo"><h2><a href="${url}">${title}</a></h2><p>${snippet}</p></li>`).join('');
+  return async (url) => {
+    if (String(url).includes('format=rss')) return { ok: true, status: 200, text: async () => '<rss></rss>' };
+    return { ok: true, status: 200, text: async () => html };
+  };
+}
+
+const RSS_CONFIG = {
+  useRss: true, engine: 'google', autoNetwork: false, translate: false,
+  rssMinResults: 3, apiFallbackOnLowQuality: true,
+};
+
+test('RSS with too few results hands the query to an API channel', async () => {
+  clearSavedConfig();
+  let apiCalls = 0;
+  const root = fakeCtx(async () => {
+    apiCalls += 1;
+    return { sources: [{ url: 'https://api.example.test/python', title: 'Python docs', snippet: 'python' }] };
+  });
+  mod.apply(root, RSS_CONFIG);
+  const provider = root.registered.find((p) => p.id === 'rss');
+  const original = globalThis.fetch;
+  globalThis.fetch = rssFetch([['https://docs.python.org/3/', 'Python docs', 'python language']]);
+  try {
+    const result = await provider.search({ query: 'python docs', maxResults: 6 });
+    assert.equal(apiCalls, 1);
+    assert.equal(result.sources.length, 1);
+    assert.equal(result.sources[0].url, 'https://api.example.test/python');
+  } finally {
+    globalThis.fetch = original;
+  }
+});
+
+test('RSS with enough relevant results never calls the API channel', async () => {
+  clearSavedConfig();
+  let apiCalls = 0;
+  const root = fakeCtx(async () => { apiCalls += 1; return { sources: [] }; });
+  mod.apply(root, RSS_CONFIG);
+  const provider = root.registered.find((p) => p.id === 'rss');
+  const original = globalThis.fetch;
+  globalThis.fetch = rssFetch([
+    ['https://docs.python.org/3/', 'Python docs', 'python language'],
+    ['https://docs.python.org/3/tutorial/', 'Python tutorial', 'learn python'],
+    ['https://www.python.org/about/', 'About Python', 'python community'],
+  ]);
+  try {
+    const result = await provider.search({ query: 'python docs', maxResults: 6 });
+    assert.equal(apiCalls, 0);
+    assert.equal(result.sources.length, 3);
+  } finally {
+    globalThis.fetch = original;
+  }
+});
+
+test('RSS results unrelated to the query hand over to the API channel', async () => {
+  clearSavedConfig();
+  let apiCalls = 0;
+  const root = fakeCtx(async () => {
+    apiCalls += 1;
+    return { sources: [{ url: 'https://api.example.test/rocket', title: 'Model rocket kits', snippet: 'rocket' }] };
+  });
+  mod.apply(root, RSS_CONFIG);
+  const provider = root.registered.find((p) => p.id === 'rss');
+  const original = globalThis.fetch;
+  globalThis.fetch = rssFetch([
+    ['https://learn.microsoft.com/en-us/dotnet/', 'Microsoft Learn documentation', 'Guides for developers'],
+    ['https://learn.microsoft.com/en-us/azure/', 'Microsoft Learn documentation', 'Guides for developers'],
+    ['https://learn.microsoft.com/en-us/windows/', 'Microsoft Learn documentation', 'Guides for developers'],
+  ]);
+  try {
+    const result = await provider.search({ query: 'model rocket kit', maxResults: 6 });
+    assert.equal(apiCalls, 1);
+    assert.equal(result.sources[0].url, 'https://api.example.test/rocket');
+  } finally {
+    globalThis.fetch = original;
+  }
+});
+
+test('with apiFallbackOnLowQuality off, thin RSS results stay free', async () => {
+  clearSavedConfig();
+  let apiCalls = 0;
+  const root = fakeCtx(async () => { apiCalls += 1; return { sources: [] }; });
+  mod.apply(root, { ...RSS_CONFIG, apiFallbackOnLowQuality: false });
+  const provider = root.registered.find((p) => p.id === 'rss');
+  const original = globalThis.fetch;
+  globalThis.fetch = rssFetch([['https://docs.python.org/3/', 'Python docs', 'python language']]);
+  try {
+    const result = await provider.search({ query: 'python docs', maxResults: 6 });
+    assert.equal(apiCalls, 0);
+    assert.equal(result.sources.length, 1);
+    assert.equal(result.sources[0].url, 'https://docs.python.org/3/');
+  } finally {
+    globalThis.fetch = original;
+  }
+});
+
+test('when RSS errors and the API fallback also fails, the RSS error is surfaced', async () => {
+  clearSavedConfig();
+  let apiCalls = 0;
+  const root = fakeCtx(async () => { apiCalls += 1; throw new Error('host search down'); });
+  mod.apply(root, RSS_CONFIG);
+  const provider = root.registered.find((p) => p.id === 'rss');
+  const original = globalThis.fetch;
+  globalThis.fetch = async () => { throw new Error('ENETDOWN'); };
+  try {
+    await assert.rejects(() => provider.search({ query: 'python docs', maxResults: 6 }), /no search engine answered/u);
+    assert.equal(apiCalls, 1);
   } finally {
     globalThis.fetch = original;
   }

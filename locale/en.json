@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "Web search (RSS / API, switchable)",
-    "description": "Free web search for DSH. RSS mode scrapes cn.bing (default), bing or google with no API key and no per-query charge, removes sponsored slots and checks result domains against a bundled official-site list. API mode tries enabled channels in order: by default the search provider DSH already registered (billed to your own account), or Brave / Tavily / Serper / a generic JSON endpoint."
+    "description": "Web search for DSH. RSS mode reads cn.bing (default), bing or google result pages without an API key, removes sponsored slots and checks result domains against a bundled official-site list. When RSS fails, returns too few results or looks off-topic, it can retry through the enabled API channels. API mode tries those channels in order: by default the search provider DSH already registered (billed to your own account), or Brave / Tavily / Serper / a generic JSON endpoint."
   }
 }

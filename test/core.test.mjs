@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {
   ENGINES, ENGINE_IDS, ORDER_INTERNAL, ORDER_EXTERNAL, BUILD_TAG, AUTHOR_NAME, AUTHOR_HOME,
   DEFAULTS, normalizeConfig, saveConfig, getConfig, CONFIG_FILE,
+  looksRelevant, rssShortfall,
   AD_RULE_COUNT, isAdUrl, isInternalUrl,
   OFFICIAL_DOMAINS, SEED_COUNT, registrableDomain, assessUrl,
   parseTrustedDomains, vetSources, hiddenTrace,
@@ -24,6 +25,8 @@ test('exactly three engines, cn-bing first by default', () => {
   assert.equal(DEFAULTS.strictOfficial, false);
   assert.equal(DEFAULTS.trustedDomainsUrl, '');
   assert.equal(DEFAULTS.autoNetwork, true);
+  assert.equal(DEFAULTS.rssMinResults, 3);
+  assert.equal(DEFAULTS.apiFallbackOnLowQuality, true);
   assert.equal(ENGINES.find((e) => e.id === 'cn-bing').base, 'https://cn.bing.com/search');
   assert.equal(ENGINES.find((e) => e.id === 'google').rss, false);
   assert.deepEqual(ORDER_INTERNAL, ['cn-bing', 'bing', 'google']);
@@ -58,6 +61,46 @@ test('normalizeConfig whitelists keys and validates types', () => {
   assert.equal(n.trustedDomainsUrl, 'https://example.com/list.txt');
   assert.equal(normalizeConfig({ trustedDomainsUrl: 'javascript:alert(1)' }).trustedDomainsUrl, '');
   assert.equal(normalizeConfig({ maxResults: 0 }).maxResults, undefined);
+});
+
+test('RSS fallback settings are validated and clamped', () => {
+  assert.equal(normalizeConfig({ rssMinResults: 0 }).rssMinResults, undefined);
+  assert.equal(normalizeConfig({ rssMinResults: -2 }).rssMinResults, undefined);
+  assert.equal(normalizeConfig({ rssMinResults: 'many' }).rssMinResults, undefined);
+  assert.equal(normalizeConfig({ rssMinResults: true }).rssMinResults, undefined);
+  assert.equal(normalizeConfig({ rssMinResults: null }).rssMinResults, undefined);
+  assert.equal(normalizeConfig({ rssMinResults: 2.9 }).rssMinResults, 2);
+  assert.equal(normalizeConfig({ rssMinResults: 999 }).rssMinResults, 20);
+  assert.equal(normalizeConfig({ apiFallbackOnLowQuality: false }).apiFallbackOnLowQuality, false);
+  assert.equal(normalizeConfig({ apiFallbackOnLowQuality: 'no' }).apiFallbackOnLowQuality, undefined);
+});
+
+test('looksRelevant matches query terms in title, snippet or url', () => {
+  const unrelated = [{ title: 'Microsoft Learn documentation', snippet: 'Guides for developers', url: 'https://learn.microsoft.com/en-us/' }];
+  assert.equal(looksRelevant('model rocket kit', unrelated), false);
+  assert.equal(looksRelevant('model rocket kit', [{ title: 'Model rocket starter kit', snippet: '', url: 'https://shop.example/1' }]), true);
+  assert.equal(looksRelevant('model rocket kit', [{ title: 'Rocket', snippet: '', url: 'https://example.org/category/kit' }]), true);
+  assert.equal(looksRelevant('请问白上吹雪是谁', [{ title: '白上吹雪 官方资料', snippet: '', url: 'https://example.org/fubuki' }]), true);
+  assert.equal(looksRelevant('请问白上吹雪是谁', [{ title: '在线新华字典', snippet: '按偏旁查字', url: 'https://example.org/zdic' }]), false);
+  assert.equal(looksRelevant('what is the', unrelated), true);
+  assert.equal(looksRelevant('请问是什么', unrelated), true);
+});
+
+test('rssShortfall: empty, too few, off-topic, or no fallback', () => {
+  const config = { maxResults: 10, rssMinResults: 3, apiFallbackOnLowQuality: true };
+  const relevant = [
+    { title: 'Python docs', snippet: 'python language', url: 'https://docs.python.org/3/' },
+    { title: 'Python tutorial', snippet: 'python basics', url: 'https://example.org/python/1' },
+  ];
+  const offTopic = [
+    { title: 'Microsoft Learn documentation', snippet: 'Guides for developers', url: 'https://learn.microsoft.com/en-us/' },
+  ];
+  assert.deepEqual(rssShortfall(config, { query: 'python docs', maxResults: 10 }, []), { reason: 'empty', count: 0, minWanted: 3 });
+  assert.deepEqual(rssShortfall(config, { query: 'python docs', maxResults: 10 }, relevant), { reason: 'too-few', count: 2, minWanted: 3 });
+  assert.equal(rssShortfall(config, { query: 'python docs', maxResults: 2 }, relevant), null);
+  assert.deepEqual(rssShortfall(config, { query: 'model rocket kit', maxResults: 10 }, [1, 2, 3].map(() => ({ ...offTopic[0] }))), { reason: 'off-topic', count: 3, minWanted: 3 });
+  assert.equal(rssShortfall({ ...config, apiFallbackOnLowQuality: false }, { query: 'python docs', maxResults: 10 }, relevant), null);
+  assert.equal(rssShortfall({ ...config, rssMinResults: 1, apiFallbackOnLowQuality: false }, { query: 'model rocket kit' }, offTopic), null);
 });
 
 test('saveConfig persists and is live', () => {

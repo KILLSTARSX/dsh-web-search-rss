@@ -1,7 +1,7 @@
 {
   "name": "dsh-web-search-rss",
-  "version": "0.5.1",
-  "description": "Free web search for DeepSeek Harness: scrapes cn.bing / bing / google result pages with no API key and no per-query bill, blocks sponsored slots and checks result domains against a bundled official-site list. Falls back to the search provider DSH already registered, or Brave / Tavily / Serper / a custom JSON endpoint.",
+  "version": "0.6.0",
+  "description": "Web search for DeepSeek Harness. Reads cn.bing / bing / google result pages without an API key, drops sponsored slots and checks result domains against a bundled official-site list. RSS answers that fail, come back too few or look off-topic can be retried through the enabled API channels: DSH's own search provider, Brave, Tavily, Serper or a custom JSON endpoint.",
   "license": "MIT",
   "type": "module",
   "main": "./lib/index.js",
