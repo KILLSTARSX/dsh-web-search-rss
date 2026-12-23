@@ -1,5 +1,7 @@
 # dsh-web-search-rss
 
+[![下载量](https://img.shields.io/github/downloads/KILLSTARSX/dsh-web-search-rss/total?label=%E4%B8%8B%E8%BD%BD%E9%87%8F&color=blue)](https://github.com/KILLSTARSX/dsh-web-search-rss/releases)
+
 给 DSH 用的联网搜索插件。它往 `ctx.web` 注册一个搜索源（id `rss`），宿主的 `web_search` 走它，设置页里也能单独测。
 
 搜索有两条路：
